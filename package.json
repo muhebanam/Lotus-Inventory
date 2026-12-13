@@ -1,0 +1,19 @@
+{
+  "name": "lotus-inventory",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace backend",
+    "dev:web": "npm run dev --workspace frontend",
+    "db:migrate": "npm run db:migrate --workspace backend",
+    "db:seed": "npm run db:seed --workspace backend",
+    "seed:sample": "npm run db:seed-sample --workspace backend",
+    "test": "npm run test --workspace backend",
+    "build": "npm run build --workspace backend && npm run build --workspace frontend",
+    "check": "npm run test && npm run build"
+  }
+}
