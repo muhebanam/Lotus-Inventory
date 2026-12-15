@@ -14,6 +14,15 @@ export interface DbContext {
 }
 
 export function createDatabase(dbPath: string = config.dbPath): DbContext {
+  if (dbPath === config.dbPath && config.tursoUrl) {
+    const client = createClient({
+      url: config.tursoUrl,
+      authToken: config.tursoAuthToken || undefined,
+    });
+    const db = drizzle(client, { schema });
+    return { client, db, close: () => client.close() };
+  }
+
   const isMemory = dbPath === ':memory:';
   let url = ':memory:';
 

@@ -6,6 +6,8 @@ export const config = {
   nodeEnv: process.env.NODE_ENV ?? 'development',
   isProd: process.env.NODE_ENV === 'production',
   dbPath: process.env.DB_PATH ?? path.resolve(process.cwd(), '../data/lotus-inventory.db'),
+  tursoUrl: process.env.TURSO_DATABASE_URL ?? '',
+  tursoAuthToken: process.env.TURSO_AUTH_TOKEN ?? '',
   appOrigin: process.env.APP_ORIGIN ?? 'http://localhost:5173',
   sessionSecret: process.env.SESSION_SECRET ?? 'dev-only-secret-change-in-production',
   sessionCookieName: 'lotus_sid',
