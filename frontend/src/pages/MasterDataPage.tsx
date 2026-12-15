@@ -177,14 +177,14 @@ export function MasterDataPage() {
         {lang === 'bn' ? 'মাস্টার ডাটা' : 'Master Data'}
       </h1>
 
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-2">
+      <div className="flex flex-wrap gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-xs">
         {tabs.filter((t) => t.show).map((t) => (
           <button
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
-            className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
-              tab === t.id ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-slate-700'
+            className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer ${
+              tab === t.id ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
             }`}
           >
             {t.label}
