@@ -8,7 +8,6 @@ import {
   Ban,
   AlertCircle,
   Search,
-  Printer,
   UserCheck,
   Phone,
   Package,
@@ -20,6 +19,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { apiRequest, ApiError } from '../api/client';
 import { formatDate, formatTaka } from '../utils/format';
+import { A4InvoiceModal } from '../components/A4InvoiceModal';
 
 interface LineDraft {
   id: string;
@@ -1267,103 +1267,9 @@ export function EntriesPage() {
         </div>
       )}
 
-      {/* Printable A4 Invoice Modal */}
+      {/* Printable A4 Invoice Modal (a4-invoice-print skill) */}
       {invoiceModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-5">
-            <div className="flex items-start justify-between border-b border-slate-200 pb-4">
-              <div>
-                <h2 className="text-xl font-extrabold text-slate-900">
-                  {lang === 'bn' && invoiceModal.settings?.nameBn
-                    ? invoiceModal.settings.nameBn
-                    : invoiceModal.settings?.name ?? 'Lotus Powder Coat'}
-                </h2>
-                {invoiceModal.settings?.address && (
-                  <p className="text-xs text-slate-600 mt-0.5">{invoiceModal.settings.address}</p>
-                )}
-                {invoiceModal.settings?.phones && (
-                  <p className="text-xs text-slate-600">{invoiceModal.settings.phones}</p>
-                )}
-              </div>
-              <div className="text-right text-sm">
-                <div className="font-mono font-bold text-emerald-700 text-base">{invoiceModal.invoiceNo}</div>
-                <div className="font-mono text-xs text-slate-500">{formatDate(invoiceModal.entryDate)}</div>
-              </div>
-            </div>
-
-            {invoiceModal.customer && (
-              <div className="text-sm bg-slate-50 rounded-xl p-3 border border-slate-200/70">
-                <span className="text-slate-500">{t('entries.customer')}: </span>
-                <strong className="text-slate-900">
-                  {invoiceModal.customer.code} — {invoiceModal.customer.name}
-                </strong>
-                {invoiceModal.customer.mobile1 && (
-                  <span className="ml-3 font-mono text-xs text-slate-600">{invoiceModal.customer.mobile1}</span>
-                )}
-              </div>
-            )}
-
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
-                <tr>
-                  <th className="px-3 py-2">{t('entries.item')}</th>
-                  <th className="px-3 py-2">{t('entries.warehouse')}</th>
-                  <th className="px-3 py-2 text-right">{t('entries.quantity')}</th>
-                  <th className="px-3 py-2 text-right">{t('entries.unitPrice')}</th>
-                  <th className="px-3 py-2 text-right">{t('entries.lineTotal')}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {(invoiceModal.lines ?? []).map((l: any) => (
-                  <tr key={l.id}>
-                    <td className="px-3 py-2 font-medium">{l.itemName}</td>
-                    <td className="px-3 py-2 text-slate-600">{l.warehouseName}</td>
-                    <td className="px-3 py-2 text-right font-mono">{l.quantity} {l.unit}</td>
-                    <td className="px-3 py-2 text-right font-mono">{formatTaka(l.unitPrice)}</td>
-                    <td className="px-3 py-2 text-right font-mono font-semibold">{formatTaka(l.lineTotal)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-
-            <div className="flex justify-end border-t border-slate-200 pt-3">
-              <div className="w-60 space-y-1.5 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-slate-600">{t('entries.grandTotal')}</span>
-                  <strong className="font-mono">{formatTaka(invoiceModal.totalAmount)}</strong>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-600">{t('entries.paidAmount')}</span>
-                  <strong className="font-mono text-emerald-700">{formatTaka(invoiceModal.paidAmount)}</strong>
-                </div>
-                <div className="flex justify-between border-t border-slate-200 pt-1.5 font-bold">
-                  <span>{t('entries.dueAmount')}</span>
-                  <span className="font-mono text-rose-600">
-                    {formatTaka(Math.max(0, invoiceModal.totalAmount - invoiceModal.paidAmount))}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="no-print flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setInvoiceModal(null)}
-                className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 cursor-pointer"
-              >
-                {t('entries.close')}
-              </button>
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 text-sm font-semibold cursor-pointer"
-              >
-                <Printer className="h-4 w-4" />
-                <span>{t('entries.printInvoice')}</span>
-              </button>
-            </div>
-          </div>
-        </div>
+        <A4InvoiceModal invoice={invoiceModal} onClose={() => setInvoiceModal(null)} />
       )}
     </div>
   );

@@ -40,7 +40,7 @@ export function createReportsRouter(db: AppDatabase) {
       if (!entry || entry.status !== 'approved' || entry.type !== 'sale') {
         return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Approved sale invoice not found' } });
       }
-      const [lines, payments, [customer], [settings], allItems, allWh, allModes] = await Promise.all([
+      const [lines, payments, [customer], [settings], allItems, allWh, allModes, allSalesmen] = await Promise.all([
         db.select().from(entryLines).where(eq(entryLines.entryId, entryId)),
         db.select().from(entryPayments).where(eq(entryPayments.entryId, entryId)),
         entry.customerId ? db.select().from(customers).where(eq(customers.id, entry.customerId)) : Promise.resolve([]),
@@ -48,15 +48,20 @@ export function createReportsRouter(db: AppDatabase) {
         db.select().from(items),
         db.select().from(warehouses),
         db.select().from(paymentModes),
+        db.select().from(salesmen),
       ]);
       const itemMap = new Map(allItems.map((i) => [i.id, i]));
       const whMap = new Map(allWh.map((w) => [w.id, w]));
       const modeMap = new Map(allModes.map((m) => [m.id, m]));
+      const salesmanName = entry.salesmanIdSnapshot
+        ? (allSalesmen.find((s) => s.id === entry.salesmanIdSnapshot)?.name ?? null)
+        : null;
 
       return res.json({
         invoice: {
           ...entry,
           customer: customer ?? null,
+          salesmanName,
           lines: lines.map((l) => ({
             ...l,
             itemName: itemMap.get(l.itemId)?.name ?? '',

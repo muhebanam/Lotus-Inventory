@@ -30,15 +30,57 @@
   animation: fadeSlideUp 0.28s ease-out both;
 }
 
+.a4-invoice-root {
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+  font-variant-numeric: tabular-nums;
+}
+
+.a4-invoice-root thead {
+  display: table-header-group;
+}
+
+.a4-invoice-root tr,
+.a4-invoice-root .summary-section,
+.a4-invoice-root .signature-section {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
 @media print {
   @page {
-    size: A4;
-    margin: 12mm;
+    size: A4 portrait;
+    margin: 12mm 14mm 16mm 14mm;
   }
+
   body {
     background: #ffffff !important;
+    background-image: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
+
   .no-print {
     display: none !important;
+  }
+
+  .a4-print-overlay {
+    position: static !important;
+    inset: auto !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+
+  .a4-invoice-root {
+    width: 100% !important;
+    max-width: 182mm !important;
+    min-height: auto !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
   }
 }
