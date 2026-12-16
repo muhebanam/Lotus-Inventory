@@ -12,6 +12,7 @@ import {
   FilePlus2,
   BarChart3,
   Upload,
+  LockKeyhole,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -31,7 +32,7 @@ function LotusMark() {
 }
 
 export function Layout() {
-  const { user, logout } = useAuth();
+  const { user, logout, sessionExpired, handleRelogin } = useAuth();
   const { lang, toggleLang, t } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -200,6 +201,34 @@ export function Layout() {
           <Outlet />
         </main>
       </div>
+
+      {/* Session Expired Modal (prevents dead "Authentication required" red banners) */}
+      {sessionExpired && (
+        <div className="no-print fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 text-center space-y-4 animate-fade-in">
+            <div className="mx-auto h-12 w-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center ring-1 ring-amber-200">
+              <LockKeyhole className="h-6 w-6" />
+            </div>
+            <div>
+              <h2 className="text-lg font-bold text-slate-900">
+                {lang === 'bn' ? 'সেশনের মেয়াদ শেষ হয়েছে' : 'Session Expired'}
+              </h2>
+              <p className="mt-1 text-sm text-slate-600 leading-relaxed">
+                {lang === 'bn'
+                  ? 'নিরাপত্তার কারণে আপনার লগইন সেশন শেষ হয়ে গেছে। কাজ চালিয়ে যেতে অনুগ্রহ করে পুনরায় লগইন করুন।'
+                  : 'For your security, your session has expired. Please sign in again to continue.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleRelogin}
+              className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 text-sm shadow-sm transition-colors cursor-pointer"
+            >
+              {lang === 'bn' ? 'পুনরায় লগইন করুন' : 'Re-login'}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

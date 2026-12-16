@@ -165,6 +165,15 @@ export function createEntriesRouter(db: AppDatabase) {
           itemQuantities,
         },
         lastPrices,
+        recentTransactions: custEntries.slice(0, 5).map((e) => ({
+          id: e.id,
+          entryDate: e.entryDate,
+          type: e.type,
+          invoiceNo: e.invoiceNo,
+          totalAmount: e.totalAmount,
+          paidAmount: e.paidAmount,
+          status: e.status,
+        })),
       });
     } catch (err) {
       return next(err);
@@ -191,12 +200,14 @@ export function createEntriesRouter(db: AppDatabase) {
             .limit(limit);
 
       const entryIds = rows.map((r) => r.id);
-      const [lines, payments] = entryIds.length
+      const [lines, payments, allCustomers] = entryIds.length
         ? await Promise.all([
             db.select().from(entryLines).where(inArray(entryLines.entryId, entryIds)),
             db.select().from(entryPayments).where(inArray(entryPayments.entryId, entryIds)),
+            db.select({ id: customers.id, code: customers.code, name: customers.name }).from(customers),
           ])
-        : [[], []];
+        : [[], [], []];
+      const custLookup = new Map(allCustomers.map((c) => [c.id, c]));
 
       const linesMap = new Map<number, typeof lines>();
       for (const l of lines) {
@@ -236,7 +247,15 @@ export function createEntriesRouter(db: AppDatabase) {
               }
             }
           }
-          return { ...e, lines: eLines, payments: ePayments, warnings };
+          const custInfo = e.customerId ? custLookup.get(e.customerId) : null;
+          return {
+            ...e,
+            customerName: custInfo?.name ?? null,
+            customerCode: custInfo?.code ?? null,
+            lines: eLines,
+            payments: ePayments,
+            warnings,
+          };
         })
       );
 
